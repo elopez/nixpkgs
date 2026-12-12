@@ -299,6 +299,24 @@
           sha256 = "0w5fx413z924bi2irsy1l4xapxxhrq158b5gn6jzrbsmhvmpirs0";
         })
       ]
+      # A far branch with a nonzero addend can crash Template Haskell splices.
+      # https://gitlab.haskell.org/ghc/ghc/-/issues/27807
+      ++
+        lib.optionals
+          (
+            stdenv.targetPlatform.isAarch64
+            && stdenv.targetPlatform.isElf
+            && lib.versionAtLeast version "9.12"
+            && lib.versionOlder version "9.15"
+          )
+          [
+            (fetchpatch {
+              name = "ghc-rts-aarch64-veneer-addend.patch";
+              url = "https://gitlab.haskell.org/ghc/ghc/-/commit/c64fc3194b622d98d02052c2e1abb26b80ae0671.patch";
+              includes = [ "rts/linker/elf_reloc_aarch64.c" ];
+              hash = "sha256-2fswaStG3GkDyYBragaLPybcNRXUD34RwioX+zW39pM=";
+            })
+          ]
 
       # Unreleased or still in-progress upstream cross fixes
       ++ lib.optionals (lib.versionAtLeast version "9.10" && lib.versionOlder version "9.15") [
